@@ -11,7 +11,6 @@ STRUCTURĂ
   css/styles.css         Tot designul (culori/fonturi în :root, sus de tot)
   js/main.js             Motorul de scroll (cadre, 3D, marquee, meniu)
   assets/img/            Poze
-  assets/frames/hero/    Cadrele animației din hero (frame_0001.jpg ... frame_0120.jpg)
   assets/frames/produse/ Cadrele secțiunii „Produse profesionale” (90 cadre)
   _surse/                Pozele originale din care s-au generat cadrele (NU se urcă online)
 
@@ -30,18 +29,23 @@ DE COMPLETAT / VERIFICAT (important)
   6. COORDONATE: 46.7695, 23.5951 sunt aproximative (Baba Novac 15). Verifică în Google Maps.
 
 CACHE (foarte important)
-  La ORICE modificare în styles.css sau main.js, crește numărul din ?v=3 în TOATE
-  paginile HTML (ex. ?v=4). Altfel browserul arată versiunea veche.
+  La ORICE modificare în styles.css sau main.js, crește numărul din ?v=4 în TOATE
+  paginile HTML (ex. ?v=5). Altfel browserul arată versiunea veche.
 
 ANIMAȚII 3D (Higgsfield)
-  Acum, cadrele sunt generate din pozele reale (zoom cinematic pe echipă + logo).
-  Pentru clipuri AI: generează clipul, apoi taie-l în cadre:
-    ffmpeg -i clip.mp4 -vf "fps=30,scale=1200:-2" -frames:v 179 -q:v 5 assets/frames/hero/frame_%04d.jpg
-  Apoi în index.html schimbă data-frames="120" cu numărul nou de cadre (ex. 179).
+  Hero: poza echipei e afișată ÎNTREAGĂ (nedecupată), cu rotație 3D + reflex auriu la scroll.
+  Secțiunea „Produse profesionale”: secvență de 90 cadre (assets/frames/produse).
+  Pentru un clip AI (Higgsfield) în locul unei secvențe, taie-l în cadre:
+    ffmpeg -i clip.mp4 -vf "fps=30,scale=1200:-2" -frames:v 179 -q:v 5 assets/frames/produse/frame_%04d.jpg
+  Apoi în index.html schimbă data-frames="90" cu numărul nou de cadre (ex. 179).
 
 POZE
   Pozele din galerie / carduri sunt mici (206 px). Pune versiunile mari cu același nume
   în assets/img/ și se înlocuiesc automat.
+
+CULORI
+  Auriul: --gold (pe negru) și --gold-ink (pe fundal deschis), în css/styles.css, sus.
+  Textele evidențiate (<em>) apar aurii, fără italic.
 
 RULARE LOCALĂ
   npx serve . -l 8787      apoi deschide http://localhost:8787

@@ -146,6 +146,7 @@
       const rot = reduce ? 0 : lerp(-16, 0, clamp(p * 1.6));
       const sc = lerp(1, 1.06, p);
       heroWin.style.transform = `rotateY(${rot}deg) rotateX(${lerp(4, 0, clamp(p * 1.6))}deg) scale(${sc})`;
+      heroWin.style.setProperty('--sx', reduce ? 0 : clamp(p * 1.3).toFixed(3));
       if (heroCopy && !reduce) {
         const q = clamp((p - .55) / .45);
         heroCopy.style.opacity = String(1 - q);
