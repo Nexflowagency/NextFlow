@@ -233,14 +233,17 @@
   /* ---------- meniu mobil ---------- */
   const burger = document.querySelector('.burger');
   if (burger) {
-    burger.addEventListener('click', () => {
-      const open = document.body.classList.toggle('menu-open');
+    const setMenu = (open) => {
+      document.body.classList.toggle('menu-open', open);
+      document.documentElement.classList.toggle('no-scroll', open);   // telefonul nu mai derulează pagina din spate
       burger.setAttribute('aria-expanded', open);
+      burger.setAttribute('aria-label', open ? 'Închide meniul' : 'Deschide meniul');
       if (lenis) open ? lenis.stop() : lenis.start();
-    });
-    document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => {
-      document.body.classList.remove('menu-open'); burger.setAttribute('aria-expanded', false); if (lenis) lenis.start();
-    }));
+    };
+    burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+    document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { setMenu(false); burger.focus(); } });
+    matchMedia('(min-width: 861px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
   }
 
   /* ---------- program: evidențiază ziua curentă ---------- */
