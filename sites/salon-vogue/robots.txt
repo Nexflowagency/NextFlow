@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /_surse/
 
-Sitemap: https://salon-vogue.ro/sitemap.xml
+Sitemap: https://salon-vogue-cluj.netlify.app/sitemap.xml

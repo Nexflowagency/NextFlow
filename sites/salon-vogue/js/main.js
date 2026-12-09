@@ -29,8 +29,12 @@
       this.el = el;
       this.canvas = el.querySelector('canvas');
       this.ctx = this.canvas.getContext('2d');
-      this.count = +el.dataset.frames;
-      this.path = el.dataset.path;               // ex: assets/frames/hero/frame_
+      // pe telefon folosim un cadru din 2 => jumătate din date, scroll la fel de fluid
+      this.step = matchMedia('(max-width: 767px)').matches ? 2 : 1;
+      this.total = +el.dataset.frames;
+      this.count = Math.ceil(this.total / this.step);
+      this.path = el.dataset.path;               // ex: assets/frames/produse/frame_
+      this.ext = el.dataset.ext || 'jpg';
       this.frames = new Array(this.count);
       this.loaded = false;
       this.current = -1;
@@ -40,7 +44,7 @@
       this.resize();
       this.load(0, true);                        // primul cadru imediat (poster)
     }
-    src(i) { return `${this.path}${String(i + 1).padStart(4, '0')}.jpg`; }
+    src(i) { return `${this.path}${String(Math.min(i * this.step, this.total - 1) + 1).padStart(4, '0')}.${this.ext}`; }
     load(i, draw) {
       if (this.frames[i]) return Promise.resolve(this.frames[i]);
       const img = new Image();
@@ -57,7 +61,8 @@
       // încarcă în ordine, câte 6 în paralel
       let next = 1;
       const worker = () => next < this.count ? this.load(next++).then(worker) : null;
-      for (let k = 0; k < 6; k++) worker();
+      const par = this.step > 1 ? 4 : 6;
+      for (let k = 0; k < par; k++) worker();
     }
     resize() {
       // clientWidth/Height = mărimea reală din layout (getBoundingClientRect e deformat de rotateY)
@@ -193,6 +198,15 @@
   /* ---------- program: evidențiază ziua curentă ---------- */
   const d = new Date().getDay(); // 0 = duminică
   document.querySelectorAll(`.hours tr[data-day="${d}"]`).forEach(tr => tr.classList.add('today'));
+
+  /* ---------- hartă Google: se încarcă doar la apăsare (economisește ~1 MB) ---------- */
+  document.querySelectorAll('[data-map] .map-load').forEach(btn => btn.addEventListener('click', () => {
+    const box = btn.closest('[data-map]');
+    const f = document.createElement('iframe');
+    f.src = box.dataset.map; f.title = box.dataset.title; f.loading = 'lazy';
+    f.referrerPolicy = 'no-referrer-when-downgrade'; f.allowFullscreen = true;
+    box.innerHTML = ''; box.appendChild(f);
+  }));
 
   /* ---------- an în footer ---------- */
   document.querySelectorAll('[data-year]').forEach(el => (el.textContent = new Date().getFullYear()));

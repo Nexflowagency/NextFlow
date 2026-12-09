@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://salon-vogue.ro/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://salon-vogue.ro/servicii.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://salon-vogue.ro/recenzii.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://salon-vogue.ro/contact.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://salon-vogue.ro/termeni.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://salon-vogue.ro/confidentialitate.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://salon-vogue-cluj.netlify.app/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://salon-vogue-cluj.netlify.app/servicii.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://salon-vogue-cluj.netlify.app/recenzii.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://salon-vogue-cluj.netlify.app/contact.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://salon-vogue-cluj.netlify.app/termeni.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://salon-vogue-cluj.netlify.app/confidentialitate.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
 </urlset>

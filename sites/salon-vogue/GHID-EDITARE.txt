@@ -14,29 +14,30 @@ STRUCTURĂ
   assets/frames/produse/ Cadrele secțiunii „Produse profesionale” (90 cadre)
   _surse/                Pozele originale din care s-au generat cadrele (NU se urcă online)
 
-DE COMPLETAT / VERIFICAT (important)
+DE COMPLETAT / VERIFICAT
   1. PREȚURI: în servicii.html caută „la cerere” și înlocuiește cu prețul real (ex. „120 lei”).
-  2. RECENZII: în recenzii.html, cardurile marcate „DE COMPLETAT” se înlocuiesc cu recenzii
-     REALE (modelul e scris în comentariul din pagină). Nu pune recenzii inventate.
-     După ce ai recenzii reale, poți activa nota în Google: în fiecare pagină, în blocul
-     <script type="application/ld+json">, adaugă "aggregateRating" cu cifrele reale.
-  3. PROGRAM: am pus L–V 08:00–20:00, S 09:00–14:00, D închis (din directoarele online).
-     Verifică-l cu salonul. Apare în tabelul „hours” (index.html, contact.html) și în JSON-LD.
-  4. FIRMA: în termeni.html și confidentialitate.html, textul galben [Denumire firmă SRL, CUI...]
-     și [email de contact] trebuie completate.
-  5. DOMENIU: site-ul folosește https://salon-vogue.ro în canonical, og:url, sitemap.xml,
-     robots.txt. Dacă domeniul e altul, fă „Find & Replace” în toate fișierele.
-  6. COORDONATE: 46.7695, 23.5951 sunt aproximative (Baba Novac 15). Verifică în Google Maps.
+  2. FIRMA: în termeni.html și confidentialitate.html, textul galben [Denumire firmă SRL, CUI...]
+     trebuie completat cu datele firmei.
+  3. DOMENIU: site-ul e publicat la https://salon-vogue-cluj.netlify.app (folosit în canonical,
+     og:url, sitemap.xml, robots.txt). Când legați salon-vogue.ro, fă „Find & Replace” în toate fișierele.
+  4. COORDONATE: 46.7695, 23.5951 sunt aproximative (Baba Novac 15). Verifică în Google Maps.
+
+DATE FOLOSITE (din brief)
+  Telefon/WhatsApp 0746 481 104 · contact@salon-vogue.ro · Strada Baba Novac nr. 15, Cluj-Napoca
+  Program: L–V 08:00–20:00, S 09:00–14:00, D închis
+  Recenzii: 8 recenzii reale Google (recenzii.html + 3 pe Acasă) · 82 de recenzii în total.
+  Pentru o recenzie nouă: copiază un <article class="review rv">…</article> în recenzii.html.
 
 CACHE (foarte important)
-  La ORICE modificare în styles.css sau main.js, crește numărul din ?v=4 în TOATE
-  paginile HTML (ex. ?v=5). Altfel browserul arată versiunea veche.
+  La ORICE modificare în styles.css sau main.js, crește numărul din ?v=9 în TOATE
+  paginile HTML (ex. ?v=10). Altfel browserul arată versiunea veche.
 
 ANIMAȚII 3D (Higgsfield)
   Hero: poza echipei e afișată ÎNTREAGĂ (nedecupată), cu rotație 3D + reflex auriu la scroll.
-  Secțiunea „Produse profesionale”: secvență de 90 cadre (assets/frames/produse).
+  Secțiunea „Produse profesionale”: secvență de 90 cadre WebP (assets/frames/produse).
+  Pe telefon se încarcă automat doar un cadru din 2 (mai rapid).
   Pentru un clip AI (Higgsfield) în locul unei secvențe, taie-l în cadre:
-    ffmpeg -i clip.mp4 -vf "fps=30,scale=1200:-2" -frames:v 179 -q:v 5 assets/frames/produse/frame_%04d.jpg
+    ffmpeg -i clip.mp4 -vf "fps=30,scale=1200:-2" -frames:v 179 -c:v libwebp -quality 70 assets/frames/produse/frame_%04d.webp
   Apoi în index.html schimbă data-frames="90" cu numărul nou de cadre (ex. 179).
 
 POZE
@@ -50,5 +51,12 @@ CULORI
 RULARE LOCALĂ
   npx serve . -l 8787      apoi deschide http://localhost:8787
 
+OPTIMIZĂRI (de păstrat)
+  - poza din hero e WebP în 2 mărimi (640 / 1200) + preload => apare instant
+  - harta Google se încarcă doar când apeși „Arată harta”
+  - _headers: cache lung pentru css/js/poze (de aceea ?v=N e obligatoriu)
+  - Lighthouse mobil: performanță 96–99, SEO 100, accesibilitate 96–100
+
 NETLIFY
-  Trage zip-ul „salon-vogue-netlify.zip” pe app.netlify.com/drop.
+  Site publicat: https://salon-vogue-cluj.netlify.app
+  Manual: trage zip-ul „salon-vogue-netlify.zip” pe app.netlify.com/drop.
