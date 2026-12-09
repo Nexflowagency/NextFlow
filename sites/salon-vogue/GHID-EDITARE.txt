@@ -2,7 +2,7 @@ SALON VOGUE — GHID DE EDITARE
 =============================
 
 STRUCTURĂ
-  index.html             Acasă (hero 3D, servicii, produse, galerie 3D, contact)
+  index.html             Acasă (hero 3D, servicii, produse, galerie 3D, recenzii, contact)
   servicii.html          Lista de servicii + prețuri
   recenzii.html          Recenzii
   contact.html           Adresă, telefoane, program, hartă
@@ -11,7 +11,6 @@ STRUCTURĂ
   css/styles.css         Tot designul (culori/fonturi în :root, sus de tot)
   js/main.js             Motorul de scroll (cadre, 3D, marquee, meniu)
   assets/img/            Poze
-  assets/frames/produse/ Cadrele secțiunii „Produse profesionale” (90 cadre)
   _surse/                Pozele originale + logo-original.jpg (NU se urcă online)
 
 LOGO ȘI WHATSAPP
@@ -39,17 +38,15 @@ DATE FOLOSITE (din brief)
     - Numărul 82 apare pe Acasă și pe recenzii.html: caută „82” când se schimbă.
 
 CACHE (foarte important)
-  La ORICE modificare în styles.css sau main.js, crește numărul din ?v=10 în TOATE
-  paginile HTML (ex. ?v=11). Altfel browserul arată versiunea veche.
+  La ORICE modificare în styles.css sau main.js, crește numărul din ?v=11 în TOATE
+  paginile HTML (ex. ?v=12). Altfel browserul arată versiunea veche.
 
 ANIMAȚII 3D (Higgsfield)
   Hero: poza echipei e afișată ÎNTREAGĂ (nedecupată), cu rotație 3D + reflex auriu la scroll.
-  Secțiunea „Produse profesionale”: secvență de 90 cadre WebP 720x968 (assets/frames/produse),
-  generate din poza produselor mărită de 4 ori (super-rezoluție) pentru claritate.
-  Pe telefon se încarcă automat doar un cadru din 2 (mai rapid).
-  Pentru un clip AI (Higgsfield) în locul unei secvențe, taie-l în cadre:
-    ffmpeg -i clip.mp4 -vf "fps=30,scale=1200:-2" -frames:v 179 -c:v libwebp -quality 70 assets/frames/produse/frame_%04d.webp
-  Apoi în index.html schimbă data-frames="90" cu numărul nou de cadre (ex. 179).
+  Secțiunea „Produse profesionale”: O SINGURĂ poză mare (assets/img/produse-profesionale-800.webp,
+  -1440.webp și .jpg) care face zoom + rotație 3D la scroll. Poza a fost mărită de 4 ori cu
+  Real-ESRGAN (curăță compresia, literele devin clare). Pentru o poză nouă: înlocuiește cele 3
+  fișiere păstrând numele și proporția 640x860 (portret).
 
 POZE
   Pozele din galerie / carduri sunt mici (206 px). Pune versiunile mari cu același nume

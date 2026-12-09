@@ -172,6 +172,8 @@ em, .script { font-style: normal; font-weight: inherit; color: var(--gold-ink); 
 .produse-grid { height: 100%; display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(24px, 6vw, 96px); align-items: center; }
 .produse-stage { perspective: 1200px; display: flex; justify-content: center; }
 .produse-window { position: relative; width: min(100%, 460px); aspect-ratio: 640 / 860; border-radius: var(--radius); overflow: hidden; background: #2a2826; will-change: transform; box-shadow: 0 40px 80px rgba(0,0,0,.5); }
+.produse-window picture { position: absolute; inset: 0; }
+.produse-img { width: 100%; height: 100%; object-fit: cover; transform-origin: 52% 42%; backface-visibility: hidden; }
 .steps { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 1.2rem; }
 .steps li { display: grid; grid-template-columns: 44px 1fr; gap: 1rem; opacity: .45; transform: translateY(14px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .steps li.on { opacity: 1; transform: none; }

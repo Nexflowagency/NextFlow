@@ -112,6 +112,7 @@
   const heroCopy = document.querySelector('.hero-copy');
   const prodSec = document.querySelector('.cine-produse');
   const prodWin = document.querySelector('.produse-window');
+  const prodImg = document.querySelector('.produse-img');
   const steps = [...document.querySelectorAll('.steps li')];
   const ringSec = document.querySelector('.cine-ring');
   const ring = document.querySelector('.ring');
@@ -183,7 +184,8 @@
     }
     if (prodSec && prodWin) {
       const p = progressOf(prodSec);
-      prodWin.style.transform = reduce ? '' : `rotateY(${lerp(12, -8, p)}deg) translateY(${lerp(20, -20, p)}px)`;
+      prodWin.style.transform = reduce ? '' : `rotateY(${lerp(7, -5, p).toFixed(2)}deg) translateY(${lerp(20, -20, p).toFixed(1)}px)`;
+      if (prodImg && !reduce) { const e = p * p * (3 - 2 * p); prodImg.style.transform = `scale(${lerp(1.02, 1.22, e).toFixed(4)})`; }
       steps.forEach((li, i) => li.classList.toggle('on', p > 0.12 + i * 0.25));
     }
     if (ringSec && ring) {
