@@ -12,7 +12,13 @@ STRUCTURĂ
   js/main.js             Motorul de scroll (cadre, 3D, marquee, meniu)
   assets/img/            Poze
   assets/frames/produse/ Cadrele secțiunii „Produse profesionale” (90 cadre)
-  _surse/                Pozele originale din care s-au generat cadrele (NU se urcă online)
+  _surse/                Pozele originale + logo-original.jpg (NU se urcă online)
+
+LOGO ȘI WHATSAPP
+  Logo (emblema aurie cu V, fundal transparent): assets/img/logo-vogue-112.png / .webp / -168.webp
+  Favicon: favicon-32.png, apple-touch-icon.png · logo pentru Google: logo-salon-vogue-512.png
+  Butonul WhatsApp (dreapta jos, pe toate paginile) = <a class="wa-float" …> înainte de </body>.
+  Mesajul precompletat e în link: ?text=Bună! Aș vrea o programare.
 
 DE COMPLETAT / VERIFICAT
   1. PREȚURI: în servicii.html caută „la cerere” și înlocuiește cu prețul real (ex. „120 lei”).
@@ -25,16 +31,21 @@ DE COMPLETAT / VERIFICAT
 DATE FOLOSITE (din brief)
   Telefon/WhatsApp 0746 481 104 · contact@salon-vogue.ro · Strada Baba Novac nr. 15, Cluj-Napoca
   Program: L–V 08:00–20:00, S 09:00–14:00, D închis
-  Recenzii: 8 recenzii reale Google (recenzii.html + 3 pe Acasă) · 82 de recenzii în total.
-  Pentru o recenzie nouă: copiază un <article class="review rv">…</article> în recenzii.html.
+  Recenzii: 8 recenzii reale Google · 82 de recenzii în total.
+    - Acasă: bandă orizontală care se mișcă la scroll (5 carduri cu fraza-cheie).
+      Un card = <figure class="rev-slide">…</figure>. Cardurile pare sunt aurii automat.
+    - recenzii.html: carduri care se suprapun la scroll, text complet, fraza-cheie în <mark>.
+      Un card = <article class="stack-card" style="--i:N">…</article> (N = 0, 1, 2… în ordine).
+    - Numărul 82 apare pe Acasă și pe recenzii.html: caută „82” când se schimbă.
 
 CACHE (foarte important)
-  La ORICE modificare în styles.css sau main.js, crește numărul din ?v=9 în TOATE
-  paginile HTML (ex. ?v=10). Altfel browserul arată versiunea veche.
+  La ORICE modificare în styles.css sau main.js, crește numărul din ?v=10 în TOATE
+  paginile HTML (ex. ?v=11). Altfel browserul arată versiunea veche.
 
 ANIMAȚII 3D (Higgsfield)
   Hero: poza echipei e afișată ÎNTREAGĂ (nedecupată), cu rotație 3D + reflex auriu la scroll.
-  Secțiunea „Produse profesionale”: secvență de 90 cadre WebP (assets/frames/produse).
+  Secțiunea „Produse profesionale”: secvență de 90 cadre WebP 720x968 (assets/frames/produse),
+  generate din poza produselor mărită de 4 ori (super-rezoluție) pentru claritate.
   Pe telefon se încarcă automat doar un cadru din 2 (mai rapid).
   Pentru un clip AI (Higgsfield) în locul unei secvențe, taie-l în cadre:
     ffmpeg -i clip.mp4 -vf "fps=30,scale=1200:-2" -frames:v 179 -c:v libwebp -quality 70 assets/frames/produse/frame_%04d.webp

@@ -129,6 +129,29 @@
   };
   layoutRing();
 
+  // recenzii (Acasă): banda orizontală — înălțimea secțiunii = lungimea benzii
+  const revSec = document.querySelector('.cine-rev');
+  const revTrack = revSec && revSec.querySelector('.rev-track');
+  const revBg = revSec && revSec.querySelector('.rev-bg');
+  const revBar = revSec && revSec.querySelector('.rev-progress');
+  const revSlides = revTrack ? [...revTrack.querySelectorAll('.rev-slide')] : [];
+  let revDist = 0;
+  const layoutRev = () => {
+    if (!revSec) return;
+    if (reduce) { revSec.classList.add('static'); return; }
+    revDist = Math.max(0, revTrack.scrollWidth - window.innerWidth);
+    revSec.style.height = `${revDist + vh() * 1.35}px`;
+  };
+  layoutRev();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutRev);
+  addEventListener('load', layoutRev);
+
+  // recenzii (pagina Recenzii): cardurile se micșorează când vine următorul peste ele
+  const stack = [...document.querySelectorAll('.stack-card')];
+  let stackTops = [];
+  const layoutStack = () => { stackTops = stack.map(c => parseFloat(getComputedStyle(c).top) || 0); };
+  layoutStack();
+
   // marquee cu viteză din scroll
   const track = document.querySelector('.marquee-track');
   let mx = 0, vel = 0, lastY = window.scrollY;
@@ -167,6 +190,29 @@
       const p = progressOf(ringSec);
       ring.style.transform = `translateZ(${-ringRadius}px) rotateX(-6deg) rotateY(${reduce ? 0 : -p * 300}deg)`;
     }
+    if (revSec && !reduce) {
+      const p = progressOf(revSec);
+      const q = clamp((p - 0.06) / 0.88);            // mică pauză la început și la final
+      const x = -q * revDist;
+      revTrack.style.transform = `translate3d(${x}px,0,0)`;
+      if (revBg) revBg.style.transform = `translate(calc(-50% + ${-q * 18}vw), -50%)`;
+      if (revBar) revBar.style.setProperty('--p', q.toFixed(4));
+      const W = window.innerWidth, ang = W < 700 ? 8 : 14;
+      revSlides.forEach(el => {
+        const c = el.offsetLeft + el.offsetWidth / 2 + x;
+        const off = clamp((c - W / 2) / W, -1, 1);
+        el.style.transform = `perspective(1200px) rotateY(${(-off * ang).toFixed(2)}deg) scale(${(1 - Math.abs(off) * 0.1).toFixed(3)})`;
+      });
+    }
+    if (stack.length && !reduce) {
+      const H = vh() * 0.7;
+      for (let i = 0; i < stack.length - 1; i++) {
+        const nt = stack[i + 1].getBoundingClientRect().top;
+        const t = clamp(1 - (nt - stackTops[i]) / H);
+        stack[i].style.transform = `scale(${(1 - t * 0.07).toFixed(4)})`;
+        stack[i].style.setProperty('--t', t.toFixed(3));
+      }
+    }
     if (track && !reduce) {
       const y = window.scrollY; vel += (y - lastY) * 0.06; lastY = y;
       vel = clamp(vel, -6, 6); vel *= 0.92;
@@ -180,7 +226,7 @@
   };
   requestAnimationFrame(() => requestAnimationFrame(frame));
 
-  addEventListener('resize', () => { seqs.forEach(s => s.resize()); layoutRing(); }, { passive: true });
+  addEventListener('resize', () => { seqs.forEach(s => s.resize()); layoutRing(); layoutRev(); layoutStack(); }, { passive: true });
 
   /* ---------- meniu mobil ---------- */
   const burger = document.querySelector('.burger');
