@@ -1,0 +1,50 @@
+SALON VOGUE — GHID DE EDITARE
+=============================
+
+STRUCTURĂ
+  index.html             Acasă (hero 3D, servicii, produse, galerie 3D, contact)
+  servicii.html          Lista de servicii + prețuri
+  recenzii.html          Recenzii
+  contact.html           Adresă, telefoane, program, hartă
+  termeni.html           Termeni și condiții
+  confidentialitate.html Politica de confidențialitate (GDPR)
+  css/styles.css         Tot designul (culori/fonturi în :root, sus de tot)
+  js/main.js             Motorul de scroll (cadre, 3D, marquee, meniu)
+  assets/img/            Poze
+  assets/frames/hero/    Cadrele animației din hero (frame_0001.jpg ... frame_0120.jpg)
+  assets/frames/produse/ Cadrele secțiunii „Produse profesionale” (90 cadre)
+  _surse/                Pozele originale din care s-au generat cadrele (NU se urcă online)
+
+DE COMPLETAT / VERIFICAT (important)
+  1. PREȚURI: în servicii.html caută „la cerere” și înlocuiește cu prețul real (ex. „120 lei”).
+  2. RECENZII: în recenzii.html, cardurile marcate „DE COMPLETAT” se înlocuiesc cu recenzii
+     REALE (modelul e scris în comentariul din pagină). Nu pune recenzii inventate.
+     După ce ai recenzii reale, poți activa nota în Google: în fiecare pagină, în blocul
+     <script type="application/ld+json">, adaugă "aggregateRating" cu cifrele reale.
+  3. PROGRAM: am pus L–V 08:00–20:00, S 09:00–14:00, D închis (din directoarele online).
+     Verifică-l cu salonul. Apare în tabelul „hours” (index.html, contact.html) și în JSON-LD.
+  4. FIRMA: în termeni.html și confidentialitate.html, textul galben [Denumire firmă SRL, CUI...]
+     și [email de contact] trebuie completate.
+  5. DOMENIU: site-ul folosește https://salon-vogue.ro în canonical, og:url, sitemap.xml,
+     robots.txt. Dacă domeniul e altul, fă „Find & Replace” în toate fișierele.
+  6. COORDONATE: 46.7695, 23.5951 sunt aproximative (Baba Novac 15). Verifică în Google Maps.
+
+CACHE (foarte important)
+  La ORICE modificare în styles.css sau main.js, crește numărul din ?v=3 în TOATE
+  paginile HTML (ex. ?v=4). Altfel browserul arată versiunea veche.
+
+ANIMAȚII 3D (Higgsfield)
+  Acum, cadrele sunt generate din pozele reale (zoom cinematic pe echipă + logo).
+  Pentru clipuri AI: generează clipul, apoi taie-l în cadre:
+    ffmpeg -i clip.mp4 -vf "fps=30,scale=1200:-2" -frames:v 179 -q:v 5 assets/frames/hero/frame_%04d.jpg
+  Apoi în index.html schimbă data-frames="120" cu numărul nou de cadre (ex. 179).
+
+POZE
+  Pozele din galerie / carduri sunt mici (206 px). Pune versiunile mari cu același nume
+  în assets/img/ și se înlocuiesc automat.
+
+RULARE LOCALĂ
+  npx serve . -l 8787      apoi deschide http://localhost:8787
+
+NETLIFY
+  Trage zip-ul „salon-vogue-netlify.zip” pe app.netlify.com/drop.

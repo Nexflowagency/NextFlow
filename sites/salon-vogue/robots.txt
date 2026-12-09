@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /_surse/
+
+Sitemap: https://salon-vogue.ro/sitemap.xml

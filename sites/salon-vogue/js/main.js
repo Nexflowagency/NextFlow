@@ -1,0 +1,198 @@
+/* =========================================================
+   SALON VOGUE — motor scroll cinematic (JS pur)
+   - secvențe de cadre (canvas) legate de scroll
+   - încărcare leneșă a cadrelor per secțiune (IntersectionObserver)
+   - inel 3D, marquee, reveal, meniu mobil
+   ========================================================= */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const vh = () => window.innerHeight;
+
+  /* ---------- Lenis (scroll fin) ---------- */
+  let lenis = null;
+  if (!reduce && window.Lenis) {
+    lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1.25, touchMultiplier: 1.6 });
+  }
+
+  /* ---------- progres secțiune sticky: 0 → 1 ---------- */
+  const progressOf = (sec) => {
+    const r = sec.getBoundingClientRect();
+    const total = r.height - vh();
+    return total > 0 ? clamp(-r.top / total) : 0;
+  };
+
+  /* ---------- secvențe de cadre ---------- */
+  class Sequence {
+    constructor(el) {
+      this.el = el;
+      this.canvas = el.querySelector('canvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.count = +el.dataset.frames;
+      this.path = el.dataset.path;               // ex: assets/frames/hero/frame_
+      this.frames = new Array(this.count);
+      this.loaded = false;
+      this.current = -1;
+      this.target = 0;
+      this.shown = 0;
+      this.section = el.closest('[data-cine]');
+      this.resize();
+      this.load(0, true);                        // primul cadru imediat (poster)
+    }
+    src(i) { return `${this.path}${String(i + 1).padStart(4, '0')}.jpg`; }
+    load(i, draw) {
+      if (this.frames[i]) return Promise.resolve(this.frames[i]);
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = this.src(i);
+      const p = (img.decode ? img.decode() : new Promise(r => (img.onload = r)))
+        .then(() => { this.frames[i] = img; if (draw) this.draw(i, true); return img; })
+        .catch(() => null);
+      return p;
+    }
+    loadAll() {
+      if (this.loaded) return;
+      this.loaded = true;
+      // încarcă în ordine, câte 6 în paralel
+      let next = 1;
+      const worker = () => next < this.count ? this.load(next++).then(worker) : null;
+      for (let k = 0; k < 6; k++) worker();
+    }
+    resize() {
+      // clientWidth/Height = mărimea reală din layout (getBoundingClientRect e deformat de rotateY)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = Math.max(1, Math.round(this.canvas.clientWidth * dpr));
+      this.canvas.height = Math.max(1, Math.round(this.canvas.clientHeight * dpr));
+      this.current = -1;
+      this.draw(Math.round(this.shown), true);
+    }
+    nearest(i) {
+      if (this.frames[i]) return i;
+      for (let d = 1; d < this.count; d++) {
+        if (this.frames[i - d]) return i - d;
+        if (this.frames[i + d]) return i + d;
+      }
+      return -1;
+    }
+    draw(i, force) {
+      const k = this.nearest(clamp(i, 0, this.count - 1));
+      if (k < 0 || (!force && k === this.current)) return;
+      const img = this.frames[k], c = this.canvas;
+      const s = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight); // object-fit: cover
+      const w = img.naturalWidth * s, h = img.naturalHeight * s;
+      this.ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+      this.current = k;
+    }
+    update() {
+      const p = progressOf(this.section);
+      this.target = p * (this.count - 1);
+      this.shown = reduce ? this.target : lerp(this.shown, this.target, 0.18);
+      this.draw(Math.round(this.shown));
+      return p;
+    }
+  }
+
+  const seqs = [...document.querySelectorAll('[data-seq]')].map(el => new Sequence(el));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { const s = seqs.find(q => q.section === e.target); if (s) s.loadAll(); io.unobserve(e.target); }
+    }), { rootMargin: '120% 0px' });
+    seqs.forEach(s => io.observe(s.section));
+  } else seqs.forEach(s => s.loadAll());
+
+  /* ---------- elemente animate ---------- */
+  const heroSec = document.querySelector('.cine-hero');
+  const heroWin = document.querySelector('.hero-window');
+  const heroCopy = document.querySelector('.hero-copy');
+  const prodSec = document.querySelector('.cine-produse');
+  const prodWin = document.querySelector('.produse-window');
+  const steps = [...document.querySelectorAll('.steps li')];
+  const ringSec = document.querySelector('.cine-ring');
+  const ring = document.querySelector('.ring');
+  const header = document.querySelector('.site-header');
+  const darkTop = document.body.classList.contains('page-dark-top');
+
+  // inel 3D: așază pozele pe un cilindru
+  let ringRadius = 0;
+  const layoutRing = () => {
+    if (!ring) return;
+    const items = [...ring.children];
+    const w = ring.offsetWidth;
+    ringRadius = Math.round((w / 2) / Math.tan(Math.PI / items.length) * 1.18);
+    items.forEach((f, i) => { f.style.transform = `rotateY(${(360 / items.length) * i}deg) translateZ(${ringRadius}px)`; });
+  };
+  layoutRing();
+
+  // marquee cu viteză din scroll
+  const track = document.querySelector('.marquee-track');
+  let mx = 0, vel = 0, lastY = window.scrollY;
+
+  // reveal la scroll (sweep — nu ratează salturile prin ancore)
+  const rvs = [...document.querySelectorAll('.rv')];
+  const sweep = () => {
+    const lim = vh() * 0.9;
+    for (let i = rvs.length - 1; i >= 0; i--) {
+      if (rvs[i].getBoundingClientRect().top < lim) { rvs[i].classList.add('in'); rvs.splice(i, 1); }
+    }
+  };
+
+  const frame = (t) => {
+    if (lenis) lenis.raf(t);
+    seqs.forEach(s => s.update());
+
+    if (heroSec && heroWin) {
+      const p = progressOf(heroSec);
+      const rot = reduce ? 0 : lerp(-16, 0, clamp(p * 1.6));
+      const sc = lerp(1, 1.06, p);
+      heroWin.style.transform = `rotateY(${rot}deg) rotateX(${lerp(4, 0, clamp(p * 1.6))}deg) scale(${sc})`;
+      if (heroCopy && !reduce) {
+        const q = clamp((p - .55) / .45);
+        heroCopy.style.opacity = String(1 - q);
+        heroCopy.style.transform = `translateY(${-q * 60}px)`;
+      }
+    }
+    if (prodSec && prodWin) {
+      const p = progressOf(prodSec);
+      prodWin.style.transform = reduce ? '' : `rotateY(${lerp(12, -8, p)}deg) translateY(${lerp(20, -20, p)}px)`;
+      steps.forEach((li, i) => li.classList.toggle('on', p > 0.12 + i * 0.25));
+    }
+    if (ringSec && ring) {
+      const p = progressOf(ringSec);
+      ring.style.transform = `translateZ(${-ringRadius}px) rotateX(-6deg) rotateY(${reduce ? 0 : -p * 300}deg)`;
+    }
+    if (track && !reduce) {
+      const y = window.scrollY; vel += (y - lastY) * 0.06; lastY = y;
+      vel = clamp(vel, -6, 6); vel *= 0.92;
+      mx -= 0.35 + Math.abs(vel);
+      const half = track.scrollWidth / 2; if (-mx > half) mx += half;
+      track.style.transform = `translateX(${mx}px)`;
+    }
+    if (header) header.classList.toggle('solid', !darkTop || window.scrollY > (heroSec ? heroSec.offsetHeight - 80 : 40));
+    sweep();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(frame));
+
+  addEventListener('resize', () => { seqs.forEach(s => s.resize()); layoutRing(); }, { passive: true });
+
+  /* ---------- meniu mobil ---------- */
+  const burger = document.querySelector('.burger');
+  if (burger) {
+    burger.addEventListener('click', () => {
+      const open = document.body.classList.toggle('menu-open');
+      burger.setAttribute('aria-expanded', open);
+      if (lenis) open ? lenis.stop() : lenis.start();
+    });
+    document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => {
+      document.body.classList.remove('menu-open'); burger.setAttribute('aria-expanded', false); if (lenis) lenis.start();
+    }));
+  }
+
+  /* ---------- program: evidențiază ziua curentă ---------- */
+  const d = new Date().getDay(); // 0 = duminică
+  document.querySelectorAll(`.hours tr[data-day="${d}"]`).forEach(tr => tr.classList.add('today'));
+
+  /* ---------- an în footer ---------- */
+  document.querySelectorAll('[data-year]').forEach(el => (el.textContent = new Date().getFullYear()));
+})();
